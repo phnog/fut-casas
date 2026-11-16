@@ -17,14 +17,15 @@ import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../db.js";
 import { commonErrors, createRouter, errorResponse, jsonBody, jsonContent, protectedRoute } from "../lib/openapi.js";
 
-const summaryInclude = { location: true, _count: { select: { stats: true } } } satisfies Prisma.MatchdayInclude;
 const detailInclude = {
-  ...summaryInclude,
+  location: true,
   stats: { include: { player: true }, orderBy: { player: { name: "asc" } } },
 } satisfies Prisma.MatchdayInclude;
+// A lista usa o mesmo include: precisa dos gols e dos MVPs de cada dia.
+const summaryInclude = detailInclude;
 
-type SummaryRow = Prisma.MatchdayGetPayload<{ include: typeof summaryInclude }>;
 type DetailRow = Prisma.MatchdayGetPayload<{ include: typeof detailInclude }>;
+type SummaryRow = DetailRow;
 type StatsRow = DetailRow["stats"][number];
 
 const toNumber = (d: Prisma.Decimal | null) => (d === null ? null : Number(d));
@@ -34,7 +35,9 @@ const toSummary = (m: SummaryRow): MatchdaySummary => ({
   date: m.date.toISOString().slice(0, 10),
   location: m.location,
   rating: toNumber(m.rating),
-  playersCount: m._count.stats,
+  playersCount: m.stats.length,
+  totalGoals: m.stats.reduce((sum, s) => sum + s.goals, 0),
+  mvps: m.stats.filter((s) => s.isMvp).map((s) => s.player),
   finalized: m.finalizedAt !== null,
   finalizedAt: m.finalizedAt?.toISOString() ?? null,
 });

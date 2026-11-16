@@ -66,6 +66,8 @@ export const matchdaySummarySchema = z.object({
   location: locationSchema,
   rating: rating.nullable(),
   playersCount: z.number().int(),
+  totalGoals: z.number().int(),
+  mvps: z.array(playerSchema),
   finalized: z.boolean(),
   finalizedAt: z.string().datetime().nullable(),
 }).meta({ id: "MatchdaySummary" });

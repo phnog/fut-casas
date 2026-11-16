@@ -3,6 +3,12 @@ import { idParamSchema, playerInputSchema, playerSchema } from "@fut-casas/share
 import { prisma } from "../db.js";
 import { commonErrors, createRouter, errorResponse, jsonBody, jsonContent, protectedRoute } from "../lib/openapi.js";
 
+// Nomes são únicos sem diferenciar maiúsculas/minúsculas.
+const nameTaken = (name: string, exceptId?: number) =>
+  prisma.player.findFirst({
+    where: { name: { equals: name, mode: "insensitive" }, ...(exceptId ? { id: { not: exceptId } } : {}) },
+  });
+
 const list = createRoute({
   method: "get",
   path: "/players",
@@ -19,7 +25,11 @@ const create = createRoute({
   summary: "Cria um jogador",
   ...protectedRoute,
   request: { body: jsonBody(playerInputSchema) },
-  responses: { 201: jsonContent(playerSchema, "Jogador criado"), ...commonErrors },
+  responses: {
+    201: jsonContent(playerSchema, "Jogador criado"),
+    ...commonErrors,
+    409: errorResponse("Já existe um jogador com esse nome"),
+  },
 });
 
 const update = createRoute({
@@ -33,6 +43,7 @@ const update = createRoute({
     200: jsonContent(playerSchema, "Jogador atualizado"),
     ...commonErrors,
     404: errorResponse("Jogador não encontrado"),
+    409: errorResponse("Já existe um jogador com esse nome"),
   },
 });
 
@@ -42,13 +53,17 @@ export const playerRoutes = createRouter()
     return c.json(players, 200);
   })
   .openapi(create, async (c) => {
-    const player = await prisma.player.create({ data: c.req.valid("json") });
+    const data = c.req.valid("json");
+    if (await nameTaken(data.name)) return c.json({ error: "name_already_exists" }, 409);
+    const player = await prisma.player.create({ data });
     return c.json(player, 201);
   })
   .openapi(update, async (c) => {
     const { id } = c.req.valid("param");
     const found = await prisma.player.findUnique({ where: { id } });
     if (!found) return c.json({ error: "not_found" }, 404);
-    const player = await prisma.player.update({ where: { id }, data: c.req.valid("json") });
+    const data = c.req.valid("json");
+    if (await nameTaken(data.name, id)) return c.json({ error: "name_already_exists" }, 409);
+    const player = await prisma.player.update({ where: { id }, data });
     return c.json(player, 200);
   });
