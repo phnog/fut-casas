@@ -1,14 +1,68 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-// Modelos do app entram aqui quando as funcionalidades forem definidas.
-model Healthcheck {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
+model Player {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  stats PlayerMatchdayStats[]
+
+  @@map("players")
+}
+
+model Location {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  matchdays Matchday[]
+
+  @@map("locations")
+}
+
+// Um dia de jogo: várias partidas acontecem no mesmo dia e as estatísticas
+// de cada jogador são somadas por dia. Nada é apagado.
+// Quando finalizedAt está preenchido ("Finalizar fut"), o dia e suas
+// estatísticas ficam bloqueados para alteração (regra aplicada na API).
+model Matchday {
+  id          Int       @id @default(autoincrement())
+  date        DateTime  @db.Date
+  locationId  Int       @map("location_id")
+  rating      Decimal?  @db.Decimal(3, 1) // 0 a 10
+  finalizedAt DateTime? @map("finalized_at")
+
+  location Location              @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  stats    PlayerMatchdayStats[]
+
+  @@index([date])
+  @@map("matchdays")
+}
+
+// Estatísticas somadas de um jogador em um dia. A quantidade de jogadores
+// do dia é o count dessas linhas. MVP, artilheiro e garçom podem ser vários
+// no mesmo dia, por isso são flags aqui e não colunas em Matchday.
+model PlayerMatchdayStats {
+  id          Int      @id @default(autoincrement())
+  playerId    Int      @map("player_id")
+  matchdayId  Int      @map("matchday_id")
+  goals       Int      @default(0)
+  assists     Int      @default(0)
+  cleanSheets Int      @default(0) @map("clean_sheets") // só se aplica a goleiros
+  rating      Decimal? @db.Decimal(3, 1) // 0 a 10
+  isMvp       Boolean  @default(false) @map("is_mvp")
+  isTopScorer Boolean  @default(false) @map("is_top_scorer")
+  isTopAssist Boolean  @default(false) @map("is_top_assist")
+
+  player   Player   @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  matchday Matchday @relation(fields: [matchdayId], references: [id], onDelete: Restrict)
+
+  @@unique([playerId, matchdayId])
+  @@index([matchdayId])
+  @@map("player_matchday_stats")
 }
