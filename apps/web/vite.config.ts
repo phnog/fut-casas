@@ -6,6 +6,6 @@ export default defineConfig({
   server: {
     port: 5173,
     // Mesma origem em dev e prod: o front chama /api/*
-    proxy: { "/api": "http://localhost:3000" },
+    proxy: { "/api": process.env.API_URL ?? "http://localhost:3000" },
   },
 });

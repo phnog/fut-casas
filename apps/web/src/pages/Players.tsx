@@ -1,0 +1,51 @@
+import { Link, Navigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ApiError, listPlayers } from "../api";
+import { BallLoader } from "../components/BallLoader";
+import { BottomNav } from "../components/BottomNav";
+import { PersonIcon, PlusIcon } from "../components/icons";
+import { ScreenHeader } from "../components/ScreenHeader";
+import { initials, plural } from "../lib/format";
+
+export function Players() {
+  const { data, error, isPending } = useQuery({ queryKey: ["players"], queryFn: listPlayers });
+  if (error instanceof ApiError && error.status === 401) return <Navigate to="/login" replace />;
+
+  return (
+    <div className="screen">
+      <main className="page page--nav">
+        <ScreenHeader
+          title="Jogadores"
+          subtitle={data ? `${plural(data.length, "jogador", "jogadores")} no grupo` : "Quem joga com a gente"}
+          icon={<PersonIcon size={30} />}
+          action={
+            <Link to="/jogadores/novo" className="btn-primary">
+              <PlusIcon size={18} />
+              Novo jogador
+            </Link>
+          }
+        />
+        {isPending && <BallLoader label="Carregando jogadores…" />}
+        {error && (
+          <p className="card-message" role="alert">
+            Não foi possível carregar os jogadores. Tente novamente.
+          </p>
+        )}
+        {data?.length === 0 && <p className="card-message">Nenhum jogador cadastrado ainda.</p>}
+        {data && data.length > 0 && (
+          <ul className="list">
+            {data.map((p) => (
+              <li key={p.id} className="row-card">
+                <span className="avatar" aria-hidden="true">
+                  {initials(p.name)}
+                </span>
+                <span>{p.name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+      <BottomNav />
+    </div>
+  );
+}

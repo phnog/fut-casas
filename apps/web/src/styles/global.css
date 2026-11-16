@@ -1,0 +1,65 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--grass-900);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Gramado listrado: aplicado uma única vez, na raiz de cada tela. */
+.screen {
+  min-height: 100vh;
+  background-color: var(--grass-900);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0) 48px,
+    rgba(255, 255, 255, 0.045) 48px,
+    rgba(255, 255, 255, 0.045) 96px
+  );
+}
+
+.page {
+  max-width: var(--column-max);
+  margin: 0 auto;
+  padding: 16px var(--page-gutter) 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* Filhos flex não podem alargar a coluna: só a linha de chips rola, por dentro. */
+.page > * {
+  min-width: 0;
+}
+
+.card-message {
+  background: var(--paper);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 14px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.page--nav {
+  padding-bottom: 104px;
+}

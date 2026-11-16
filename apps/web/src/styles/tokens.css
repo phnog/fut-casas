@@ -1,0 +1,38 @@
+:root {
+  /* cores */
+  --grass-900: #0e3b24;
+  --grass-700: #0b4d2b;
+  --grass-100: #cfe5d6;
+  --paper: #fbfaf4;
+  --ink: #0f1f17;
+  --ink-muted: #4a5a52;
+  --dot-off: #d3dbd5;
+  --gold: #f5c84b;
+  --on-gold: #1a1a10;
+  --mvp-bg: #fff4d6;
+  --mvp-line: #e3c77a;
+  --mvp-label: #6b4a00;
+  --white: #ffffff;
+  --line-on-grass: rgba(255, 255, 255, 0.22);
+  --chip-bg: rgba(255, 255, 255, 0.08);
+  --chip-border: rgba(255, 255, 255, 0.45);
+
+  /* tipografia */
+  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
+
+  /* raios */
+  --radius-card: 18px;
+  --radius-tile: 16px;
+  --radius-date: 14px;
+  --radius-button: 12px;
+  --radius-pill: 999px;
+
+  /* sombra */
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.28);
+
+  /* layout */
+  --page-gutter: 16px;
+  --column-max: 720px;
+  --touch-min: 44px;
+}

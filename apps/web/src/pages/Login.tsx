@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { loginSchema } from "@fut-casas/shared";
 import { ApiError } from "../api";
 import { useAuth } from "../auth";
+import { ScreenHeader } from "../components/ScreenHeader";
 
 export function Login() {
   const { authed, login } = useAuth();
@@ -26,17 +27,25 @@ export function Login() {
   };
 
   return (
-    <form onSubmit={onSubmit}>
-      <h1>Fut Casas</h1>
-      <input
-        type="password"
-        placeholder="Senha"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        autoFocus
-      />
-      <button type="submit">Entrar</button>
-      {error && <p role="alert">{error}</p>}
-    </form>
+    <div className="screen">
+      <main className="page">
+        <ScreenHeader title="Fut Casas" subtitle="Entre para ver as peladas" />
+        <form className="form-card" onSubmit={onSubmit}>
+          <label htmlFor="password">Senha</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoFocus
+          />
+          <button type="submit" className="btn-primary">
+            Entrar
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </form>
+      </main>
+    </div>
   );
 }
