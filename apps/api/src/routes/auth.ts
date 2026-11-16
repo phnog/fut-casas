@@ -1,11 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
-import { Hono } from "hono";
+import { createRoute } from "@hono/zod-openapi";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { sign, verify } from "hono/jwt";
 import { createMiddleware } from "hono/factory";
-import { zValidator } from "@hono/zod-validator";
-import { loginSchema } from "@fut-casas/shared";
-import { env } from "./env.js";
+import { loginSchema, okSchema } from "@fut-casas/shared";
+import { env } from "../env.js";
+import { createRouter, errorResponse, jsonBody, jsonContent, protectedRoute } from "../lib/openapi.js";
 
 const COOKIE = "session";
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 dias
@@ -41,8 +41,44 @@ export const requireAuth = createMiddleware(async (c, next) => {
   await next();
 });
 
-export const auth = new Hono()
-  .post("/login", zValidator("json", loginSchema), async (c) => {
+const login = createRoute({
+  method: "post",
+  path: "/auth/login",
+  tags: ["Auth"],
+  summary: "Entrar com a senha do app",
+  request: { body: jsonBody(loginSchema) },
+  responses: {
+    200: jsonContent(okSchema, "Login feito; cookie de sessão definido"),
+    400: errorResponse("Dados inválidos"),
+    401: errorResponse("Senha incorreta"),
+    429: errorResponse("Muitas tentativas"),
+  },
+});
+
+const logout = createRoute({
+  method: "post",
+  path: "/auth/logout",
+  tags: ["Auth"],
+  summary: "Sair",
+  responses: { 200: jsonContent(okSchema, "Sessão encerrada") },
+});
+
+const me = createRoute({
+  method: "get",
+  path: "/auth/me",
+  tags: ["Auth"],
+  summary: "Verifica se a sessão é válida",
+  ...protectedRoute,
+  responses: {
+    200: jsonContent(okSchema, "Autenticado"),
+    401: errorResponse("Não autenticado"),
+  },
+});
+
+export const authRoutes = createRouter();
+authRoutes.use("/auth/me", requireAuth);
+authRoutes
+  .openapi(login, async (c) => {
     const ip = c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
     if (limited(ip)) return c.json({ error: "too_many_attempts" }, 429);
 
@@ -60,10 +96,11 @@ export const auth = new Hono()
       path: "/",
       maxAge: MAX_AGE,
     });
-    return c.json({ ok: true });
+    return c.json({ ok: true as const }, 200);
   })
-  .post("/logout", (c) => {
+  .openapi(logout, (c) => {
     deleteCookie(c, COOKIE, { path: "/" });
-    return c.json({ ok: true });
+    return c.json({ ok: true as const }, 200);
   })
-  .get("/me", requireAuth, (c) => c.json({ ok: true }));
+  .openapi(me, (c) => c.json({ ok: true as const }, 200));
+

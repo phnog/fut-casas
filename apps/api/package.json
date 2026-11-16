@@ -14,9 +14,11 @@
   "dependencies": {
     "@fut-casas/shared": "workspace:*",
     "@hono/node-server": "^2.1.8",
+    "@hono/zod-openapi": "^1.6.3",
     "@hono/zod-validator": "^0.9.1",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@scalar/hono-api-reference": "^0.12.20",
     "dotenv": "^18.0.10",
     "hono": "^4.13.18",
     "pg": "^8.23.1",
