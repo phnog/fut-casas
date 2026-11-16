@@ -1,0 +1,14 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Modelos do app entram aqui quando as funcionalidades forem definidas.
+model Healthcheck {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+}

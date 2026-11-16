@@ -1,0 +1,11 @@
+{
+  "name": "fut-casas",
+  "private": true,
+  "packageManager": "pnpm@11.0.4",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "pnpm --filter @fut-casas/shared build && pnpm --parallel --filter @fut-casas/api --filter @fut-casas/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: fut-casas-api
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @fut-casas/api build && pnpm --filter @fut-casas/api prisma:deploy
+    startCommand: pnpm --filter @fut-casas/api start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: fut-casas-web
+    runtime: static
+    rootDir: .
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @fut-casas/web build
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+    routes:
+      # Troque pela URL real da API após o primeiro deploy.
+      - type: rewrite
+        source: /api/*
+        destination: https://fut-casas-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
