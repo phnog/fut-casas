@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from "./auth";
 import { Login } from "./pages/Login";
 import { Locations } from "./pages/Locations";
 import { Matchdays } from "./pages/Matchdays";
+import { MatchdayDetail } from "./pages/MatchdayDetail";
 import { NewLocation } from "./pages/NewLocation";
 import { NewMatchday } from "./pages/NewMatchday";
 import { NewPlayer } from "./pages/NewPlayer";
@@ -45,6 +46,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/locais" element={<Protected><Locations /></Protected>} />
             <Route path="/locais/novo" element={<Protected><NewLocation /></Protected>} />
             <Route path="/peladas/nova" element={<Protected><NewMatchday /></Protected>} />
+            <Route path="/peladas/:id" element={<Protected><MatchdayDetail /></Protected>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>

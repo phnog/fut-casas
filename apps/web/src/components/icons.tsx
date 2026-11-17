@@ -68,3 +68,47 @@ export const ArrowLeftIcon = (p: IconProps) => (
     <path d="M19 12H5M11 6l-6 6 6 6" />
   </Icon>
 );
+
+export const PauseIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 5v14M15 5v14" />
+  </Icon>
+);
+
+export const PlayIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 5l11 7-11 7z" />
+  </Icon>
+);
+
+export const GloveIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8.5 11V5.5a1.5 1.5 0 0 1 3 0V10" />
+    <path d="M11.5 10V4a1.5 1.5 0 0 1 3 0v6" />
+    <path d="M14.5 10V5.5a1.5 1.5 0 0 1 3 0V12" />
+    <path d="M17.5 9a1.5 1.5 0 0 1 3 0v4.5A5.5 5.5 0 0 1 15 19h-2.5a5.5 5.5 0 0 1-4-1.6l-3.9-3.9a1.5 1.5 0 0 1 2.1-2.1l1.8 1.8V11" />
+    <path d="M10 19.5V22h6v-2.5" />
+  </Icon>
+);
+
+export const StarIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+  </Icon>
+);
+
+export const PassIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="5" cy="12" r="2.5" />
+    <path d="M9 12h11M16 8l4 4-4 4" />
+  </Icon>
+);
+
+export const ShareIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="18" cy="5" r="2.5" />
+    <circle cx="6" cy="12" r="2.5" />
+    <circle cx="18" cy="19" r="2.5" />
+    <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
+  </Icon>
+);

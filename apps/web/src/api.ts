@@ -1,4 +1,13 @@
-import type { Location, LocationInput, MatchdaySummary, Player, PlayerInput } from "@fut-casas/shared";
+import type {
+  Location,
+  LocationInput,
+  MatchdayCreate,
+  MatchdayDetail,
+  MatchdaySummary,
+  Player,
+  PlayerInput,
+  Stats,
+} from "@fut-casas/shared";
 
 export class ApiError extends Error {
   constructor(public status: number) {
@@ -19,6 +28,15 @@ export async function api<T = unknown>(path: string, init?: RequestInit): Promis
 const post = <T>(path: string, body: unknown) => api<T>(path, { method: "POST", body: JSON.stringify(body) });
 
 export const listMatchdays = () => api<MatchdaySummary[]>("/matchdays");
+export const getMatchday = (id: number) => api<MatchdayDetail>(`/matchdays/${id}`);
+export const registerGoal = (matchdayId: number, scorerId: number, assistId: number | null) =>
+  post<MatchdayDetail>(`/matchdays/${matchdayId}/goals`, { scorerId, assistId });
+export const finishMatch = (matchdayId: number, playerIds: number[], cleanSheetIds: number[]) =>
+  post<MatchdayDetail>(`/matchdays/${matchdayId}/matches`, { playerIds, cleanSheetIds });
+export const finalizeMatchday = (id: number) => post<MatchdayDetail>(`/matchdays/${id}/finalize`, {});
+export const createMatchday = (input: MatchdayCreate) => post<MatchdaySummary>("/matchdays", input);
+export const addPlayerToMatchday = (matchdayId: number, playerId: number) =>
+  post<Stats>(`/matchdays/${matchdayId}/stats`, { playerId });
 export const listPlayers = () => api<Player[]>("/players");
 export const createPlayer = (input: PlayerInput) => post<Player>("/players", input);
 export const listLocations = () => api<Location[]>("/locations");

@@ -1,0 +1,39 @@
+import type { MatchdayDetail } from "@fut-casas/shared";
+import { formatPoints, plural } from "../lib/format";
+import { BallIcon, GoalIcon, PassIcon, StarIcon } from "./icons";
+import { Tile } from "./Tile";
+
+// Resumo do dia finalizado: MVP, artilheiro, garçom e total de gols.
+export function DaySummary({ matchday }: { matchday: MatchdayDetail }) {
+  const mvps = matchday.stats.filter((s) => s.isMvp);
+  const scorers = matchday.stats.filter((s) => s.isTopScorer);
+  const waiters = matchday.stats.filter((s) => s.isTopAssist);
+  const names = (list: { playerName: string }[]) => (list.length > 0 ? list.map((s) => s.playerName).join(", ") : "—");
+
+  return (
+    <section className="tiles tiles--four" aria-label="Resumo do dia">
+      <Tile
+        icon={<StarIcon size={22} />}
+        title="MVP"
+        value={names(mvps)}
+        textValue
+        label={mvps[0] && `${formatPoints(mvps[0].points)} pts`}
+      />
+      <Tile
+        icon={<BallIcon size={22} />}
+        title="Artilheiro"
+        value={names(scorers)}
+        textValue
+        label={scorers[0] && plural(scorers[0].goals, "gol", "gols")}
+      />
+      <Tile
+        icon={<PassIcon size={22} />}
+        title="Garçom"
+        value={names(waiters)}
+        textValue
+        label={waiters[0] && plural(waiters[0].assists, "assistência", "assistências")}
+      />
+      <Tile icon={<GoalIcon size={22} />} title="Gols no dia" value={String(matchday.totalGoals)} />
+    </section>
+  );
+}

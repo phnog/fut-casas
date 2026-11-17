@@ -40,3 +40,6 @@ const oneDecimal = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, ma
 export const formatAverage = (n: number) => oneDecimal.format(n);
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+const pointsFmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+export const formatPoints = (n: number) => pointsFmt.format(n);

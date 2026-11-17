@@ -61,6 +61,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
+.tiles--four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .tiles--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .tile {
   display: flex;
   flex-direction: column;
@@ -71,6 +79,19 @@
   border-bottom: 4px solid var(--gold);
   color: var(--grass-700);
   min-width: 0;
+}
+.tile__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 0;
+}
+.tile__head svg {
+  flex: none;
 }
 .tile__value {
   font-family: var(--font-display);
@@ -226,12 +247,6 @@
   gap: 8px;
   font-size: 14px;
   color: var(--ink-muted);
-}
-.people {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  color: var(--grass-900);
 }
 
 /* Faixa do MVP */
@@ -464,4 +479,567 @@
 }
 .bottom-nav a[aria-current="page"] svg {
   color: var(--grass-700);
+}
+
+/* Formulário de pelada */
+.form-card fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.form-card legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.chips--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.chips--paper .chip {
+  border-color: var(--dot-off);
+  background: var(--white);
+  color: var(--ink);
+}
+.chips--paper .chip[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+}
+.chip--add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-style: dashed;
+}
+.inline-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.inline-add input {
+  flex: 1 1 160px;
+}
+.inline-add [role="alert"] {
+  flex-basis: 100%;
+}
+.inline-add .chip {
+  border-color: var(--dot-off);
+  background: var(--white);
+  color: var(--ink);
+}
+.inline-add .chip:disabled {
+  opacity: 0.6;
+}
+
+/* Detalhe da pelada */
+.status {
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.status--live {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+}
+.row-card__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Indicador de pelada em andamento */
+.live-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--grass-900);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.live-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-badge__dot {
+    animation: none;
+  }
+}
+.card__count--inline {
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 4px;
+}
+.card__count--inline svg:not(:first-child) {
+  margin-left: 6px;
+}
+
+/* Confirmação de finalizar dia */
+.btn-secondary {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--dot-off);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Cartão: parte clicável e rodapé com ação */
+.btn--small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* Cartão: link esticado sobre o card; ações ficam acima dele */
+.card {
+  position: relative;
+}
+.card__stretched {
+  color: inherit;
+  text-decoration: none;
+}
+.card__stretched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.card__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card__row > .btn-primary {
+  position: relative;
+  z-index: 1;
+}
+
+/* Modal de confirmação */
+.modal {
+  width: min(92vw, 400px);
+  padding: 20px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.modal::backdrop {
+  background: rgba(14, 59, 36, 0.7);
+}
+.modal h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+.modal p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+.modal .modal__error {
+  color: #8a1c1c;
+  font-size: 14px;
+}
+.modal__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Partida (protótipo) */
+.match__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.match__hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.match__picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.match__picker li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.match__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.chip--team {
+  min-width: var(--touch-min);
+  padding: 0;
+}
+.match__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.match__timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.match__clock {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--grass-900);
+}
+.match__duration {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.match__duration legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.match__duration [role="alert"] {
+  margin: 0;
+  font-size: 14px;
+  color: #8a1c1c;
+}
+/* Campo de minutos no formato dos chips */
+.chips--paper .chip--input {
+  width: auto;
+  padding: 0 8px;
+  text-align: center;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  cursor: text;
+}
+.chip--input::-webkit-inner-spin-button,
+.chip--input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.chips--paper .chip--input::placeholder {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.chips--paper .chip--input[aria-pressed="true"]::placeholder {
+  color: var(--on-gold);
+}
+.chip--input[aria-invalid="true"] {
+  border-color: #8a1c1c;
+}
+
+/* Linha única: os chips dividem a largura, sem quebrar */
+.chips--fit {
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+.chips--fit .chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 8px;
+}
+.chips--fit .chip--input {
+  flex-grow: 1.4;
+}
+
+/* Botão redondo de pausar/continuar */
+.icon-btn {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--white);
+  cursor: pointer;
+}
+.icon-btn--pause {
+  color: #c62828;
+}
+.icon-btn--play {
+  color: #1f9d55;
+}
+
+/* Placar */
+.match__score {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+}
+.match__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.match__side-name {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--grass-700);
+}
+.match__goals {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.match__versus {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--ink-muted);
+}
+
+/* Linha do jogador: quem joga agora e partidas */
+.row-card__who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.row-card .row-card__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.team-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--grass-900);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Escolha de jogador no modal do gol */
+.pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.pick {
+  width: 100%;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--dot-off);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.pick__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.modal__actions--split {
+  justify-content: space-between;
+}
+
+/* Goleiro */
+.match__keeper-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 130px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.chip--team:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Gols da partida */
+.match__log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.match__log li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.match__log-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--grass-700);
+}
+.match__log-who {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.match__log-who span {
+  color: var(--ink-muted);
+}
+
+/* Ações grandes e centralizadas da partida */
+.match__actions--center {
+  justify-content: center;
+}
+.btn--large {
+  min-height: 56px;
+  min-width: 220px;
+  padding: 0 28px;
+  font-size: 17px;
+}
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: #c62828;
+  color: var(--white);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.match__penalty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.match__penalty .chips {
+  align-self: stretch;
+}
+
+/* A regra .row-card svg pinta ícones de verde; na etiqueta escura a luva precisa ser clara. */
+.row-card .team-tag svg {
+  color: var(--gold);
+}
+
+/* Passou do tempo: relógio negativo em vermelho */
+.match__clock--over {
+  color: #c62828;
+}
+.match__hint--over {
+  color: #c62828;
+  font-weight: 700;
+  text-align: center;
+}
+.match__actions--center .match__penalty {
+  width: 100%;
+}
+
+.row-card__points {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* Legenda da pontuação */
+.legend dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+.legend dt {
+  font-weight: 700;
+  color: var(--grass-700);
+}
+.legend dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
 }
