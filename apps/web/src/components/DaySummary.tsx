@@ -1,6 +1,6 @@
 import type { MatchdayDetail } from "@fut-casas/shared";
 import { formatPoints, plural } from "../lib/format";
-import { BallIcon, GoalIcon, PassIcon, StarIcon } from "./icons";
+import { BallIcon, GoalIcon, ClocheIcon, StarIcon } from "./icons";
 import { Tile } from "./Tile";
 
 // Resumo do dia finalizado: MVP, artilheiro, garçom e total de gols.
@@ -27,7 +27,7 @@ export function DaySummary({ matchday }: { matchday: MatchdayDetail }) {
         label={scorers[0] && plural(scorers[0].goals, "gol", "gols")}
       />
       <Tile
-        icon={<PassIcon size={22} />}
+        icon={<ClocheIcon size={22} />}
         title="Garçom"
         value={names(waiters)}
         textValue

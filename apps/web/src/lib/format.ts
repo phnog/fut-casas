@@ -1,3 +1,5 @@
+import type { Stats } from "@fut-casas/shared";
+
 // Datas chegam como "YYYY-MM-DD"; lemos em UTC para não deslocar o dia.
 const toDate = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
@@ -43,3 +45,16 @@ export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 
 
 const pointsFmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 export const formatPoints = (n: number) => pointsFmt.format(n);
+
+// Mais pontos primeiro; empate: mais gols + assistências, depois ordem alfabética.
+export const ranking = (stats: Stats[]) =>
+  [...stats].sort(
+    (a, b) =>
+      b.points - a.points ||
+      b.goals + b.assists - (a.goals + a.assists) ||
+      a.playerName.localeCompare(b.playerName, "pt-BR"),
+  );
+
+// Busca por nome ignorando maiúsculas e acentos ("jose" encontra "José").
+const plain = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+export const matchesName = (name: string, query: string) => plain(name).includes(plain(query.trim()));

@@ -4,14 +4,17 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, finishMatch, getMatchday, registerGoal } from "../api";
 import { BallLoader } from "../components/BallLoader";
+import { AddDayPlayer } from "../components/AddDayPlayer";
 import { DaySummary } from "../components/DaySummary";
 import { FinalizeDay } from "../components/FinalizeDay";
 import { SharePdfButton } from "../components/SharePdfButton";
 import { MatchPanel, type Keepers, type Team } from "../components/MatchPanel";
-import { ArrowLeftIcon, GloveIcon, PinIcon } from "../components/icons";
+import { ArrowLeftIcon, BootIcon, ClocheIcon, GloveIcon, PinIcon, StarIcon } from "../components/icons";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { SearchInput } from "../components/SearchInput";
 import { POINTS } from "@fut-casas/shared";
-import { formatPoints, initials, plural } from "../lib/format";
+import { usePersistentState } from "../lib/usePersistentState";
+import { formatPoints, initials, matchesName, plural, ranking } from "../lib/format";
 
 const longDate = new Intl.DateTimeFormat("pt-BR", {
   weekday: "long",
@@ -23,9 +26,10 @@ const longDate = new Intl.DateTimeFormat("pt-BR", {
 export function MatchdayDetail() {
   const id = Number(useParams().id);
   const queryClient = useQueryClient();
+  const [query, setQuery] = useState("");
   // Quem está em quadra é estado da tela; gols, assistências e partidas vêm do banco.
-  const [onCourt, setOnCourt] = useState<Record<number, Team>>({});
-  const [keepers, setKeepers] = useState<Keepers>({ A: null, B: null });
+  const [onCourt, setOnCourt] = usePersistentState<Record<number, Team>>(`match:${id}:onCourt`, {});
+  const [keepers, setKeepers] = usePersistentState<Keepers>(`match:${id}:keepers`, { A: null, B: null });
   const save = {
     onSuccess: (detail: MatchdayData) => {
       queryClient.setQueryData(["matchday", id], detail);
@@ -86,12 +90,16 @@ export function MatchdayDetail() {
             )}
             {!data.finalized && (
               <MatchPanel
+                matchdayId={data.id}
                 players={data.stats}
                 keepers={keepers}
                 onKeepers={setKeepers}
                 onStart={setOnCourt}
                 onEnd={(cleanSheetIds) => {
-                  endMatch.mutate({ playerIds: Object.keys(onCourt).map(Number), cleanSheetIds });
+                  endMatch.mutate({
+                    playerIds: Object.keys(onCourt).map(Number),
+                    cleanSheetIds,
+                  });
                   setOnCourt({});
                   setKeepers({ A: null, B: null });
                 }}
@@ -104,36 +112,52 @@ export function MatchdayDetail() {
               </p>
             ) : (
               <>
+                <SearchInput count={data.stats.length} value={query} onChange={setQuery} />
+                {!data.stats.some((s) => matchesName(s.playerName, query)) && (
+                  <p className="card-message">Nenhum jogador encontrado.</p>
+                )}
                 <ul className="list">
-                  {data.stats.map((s) => (
-                    <li key={s.playerId} className="row-card">
-                      <span className="avatar" aria-hidden="true">
-                        {initials(s.playerName)}
-                      </span>
-                      <span className="row-card__who">
-                        <span>{s.playerName}</span>
-                        {onCourt[s.playerId] && (
-                          <span className="row-card__sub">
-                            <span className="team-tag">
-                              Time {onCourt[s.playerId]}
-                              {keepers[onCourt[s.playerId]!] === s.playerId && (
-                                <GloveIcon size={13} aria-label="Goleiro" role="img" />
-                              )}
-                            </span>
-                          </span>
-                        )}
-                      </span>
-                      <span className="row-card__stats">
-                        <span>
-                          {s.goals} G · {s.assists} A · {s.matchesPlayed} P · {s.cleanSheets} CS
+                  {(data.finalized ? ranking(data.stats) : data.stats)
+                    .filter((s) => matchesName(s.playerName, query))
+                    .map((s) => (
+                      <li key={s.playerId} className="row-card">
+                        <span className="avatar" aria-hidden="true">
+                          {initials(s.playerName)}
                         </span>
-                        {data.finalized && <strong className="row-card__points">{formatPoints(s.points)} pts</strong>}
-                      </span>
-                    </li>
-                  ))}
+                        <span className="row-card__who">
+                          <span className="row-card__name">
+                            {s.playerName}
+                            {data.finalized && (
+                              <span className="badges">
+                                {s.isMvp && <StarIcon size={16} aria-label="MVP" role="img" />}
+                                {s.isTopScorer && <BootIcon size={16} aria-label="Artilheiro" role="img" />}
+                                {s.isTopAssist && <ClocheIcon size={16} aria-label="Garçom" role="img" />}
+                              </span>
+                            )}
+                          </span>
+                          {onCourt[s.playerId] && (
+                            <span className="row-card__sub">
+                              <span className="team-tag">
+                                Time {onCourt[s.playerId]}
+                                {keepers[onCourt[s.playerId]!] === s.playerId && (
+                                  <GloveIcon size={13} aria-label="Goleiro" role="img" />
+                                )}
+                              </span>
+                            </span>
+                          )}
+                        </span>
+                        <span className="row-card__stats">
+                          <span>
+                            {s.goals} G · {s.assists} A · {s.matchesPlayed} P · {s.cleanSheets} CS
+                          </span>
+                          {data.finalized && <strong className="row-card__points">{formatPoints(s.points)} pts</strong>}
+                        </span>
+                      </li>
+                    ))}
                 </ul>
               </>
             )}
+            {!data.finalized && <AddDayPlayer matchday={data} />}
             {!data.finalized && (
               <section className="form-card" aria-label="Finalizar dia">
                 <FinalizeDay matchdayId={data.id} />
@@ -147,7 +171,7 @@ export function MatchdayDetail() {
                 <dt>A</dt>
                 <dd>Assistência · {formatPoints(POINTS.assist)} pt</dd>
                 <dt>G+A</dt>
-                <dd>Bônus por gol ou assistência · +{formatPoints(POINTS.goalAssistBonus)} pt cada</dd>
+                <dd>Bônus só para quem fez gol e assistência · +{formatPoints(POINTS.goalAssistBonus)} pt cada</dd>
                 <dt>CS</dt>
                 <dd>Clean sheet · {formatPoints(POINTS.cleanSheet)} pt</dd>
                 <dt>P</dt>

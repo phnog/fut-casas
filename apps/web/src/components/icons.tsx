@@ -112,3 +112,26 @@ export const ShareIcon = (p: IconProps) => (
     <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
   </Icon>
 );
+
+export const BootIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 4h6v6c0 1.5 1 2.5 2.5 3l6 2c1.5.5 2.5 1.5 2.5 3v1H4z" />
+    <path d="M8 18v2M12 18v2M16 18v2M4 9h6" />
+  </Icon>
+);
+
+export const ClocheIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 5V3.5M10.5 3.5h3" />
+    <path d="M4 16a8 8 0 0116 0" />
+    <path d="M2.5 19h19" />
+  </Icon>
+);
+
+export const TrophyIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 4h8v5a4 4 0 01-8 0z" />
+    <path d="M8 6H4.5v1.5A3.5 3.5 0 008 11M16 6h3.5v1.5A3.5 3.5 0 0116 11" />
+    <path d="M12 13v4M8.5 20h7M9.5 17h5v3h-5z" />
+  </Icon>
+);

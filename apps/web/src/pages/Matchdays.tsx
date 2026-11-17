@@ -37,6 +37,8 @@ export function Matchdays() {
   const [filter, setFilter] = useState<string>(ALL);
 
   const matchdays = data ?? [];
+  // Só pode haver uma pelada em andamento: enquanto ela não for finalizada, não se cria outra.
+  const inProgress = matchdays.find((m) => !m.finalized);
   const summary = useMemo(() => summarize(matchdays), [matchdays]);
   const groups = useMemo(() => {
     const visible = filter === ALL ? matchdays : matchdays.filter((m) => String(m.location.id) === filter);
@@ -57,10 +59,16 @@ export function Matchdays() {
           title="Peladas"
           subtitle="Histórico de jogos"
           action={
-            <Link to="/peladas/nova" className="btn-primary">
-              <PlusIcon size={18} />
-              Nova pelada
-            </Link>
+            inProgress ? (
+              <Link to={`/peladas/${inProgress.id}`} className="btn-primary">
+                Pelada em andamento
+              </Link>
+            ) : (
+              <Link to="/peladas/nova" className="btn-primary">
+                <PlusIcon size={18} />
+                Nova pelada
+              </Link>
+            )
           }
         />
 

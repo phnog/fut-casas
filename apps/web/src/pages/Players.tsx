@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, listPlayers } from "../api";
@@ -5,11 +6,17 @@ import { BallLoader } from "../components/BallLoader";
 import { BottomNav } from "../components/BottomNav";
 import { PersonIcon, PlusIcon } from "../components/icons";
 import { ScreenHeader } from "../components/ScreenHeader";
-import { initials, plural } from "../lib/format";
+import { SearchInput } from "../components/SearchInput";
+import { initials, matchesName, plural } from "../lib/format";
 
 export function Players() {
-  const { data, error, isPending } = useQuery({ queryKey: ["players"], queryFn: listPlayers });
+  const { data, error, isPending } = useQuery({
+    queryKey: ["players"],
+    queryFn: listPlayers,
+  });
+  const [query, setQuery] = useState("");
   if (error instanceof ApiError && error.status === 401) return <Navigate to="/login" replace />;
+  const visible = data?.filter((p) => matchesName(p.name, query)) ?? [];
 
   return (
     <div className="screen">
@@ -32,9 +39,11 @@ export function Players() {
           </p>
         )}
         {data?.length === 0 && <p className="card-message">Nenhum jogador cadastrado ainda.</p>}
-        {data && data.length > 0 && (
+        {data && <SearchInput count={data.length} value={query} onChange={setQuery} />}
+        {data && data.length > 0 && visible.length === 0 && <p className="card-message">Nenhum jogador encontrado.</p>}
+        {visible.length > 0 && (
           <ul className="list">
-            {data.map((p) => (
+            {visible.map((p) => (
               <li key={p.id} className="row-card">
                 <span className="avatar" aria-hidden="true">
                   {initials(p.name)}

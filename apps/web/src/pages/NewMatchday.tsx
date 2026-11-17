@@ -8,6 +8,7 @@ import {
   createMatchday,
   createPlayer,
   listLocations,
+  listMatchdays,
   listPlayers,
 } from "../api";
 import { BallLoader } from "../components/BallLoader";
@@ -35,6 +36,7 @@ export function NewMatchday() {
   const queryClient = useQueryClient();
   const locations = useQuery({ queryKey: ["locations"], queryFn: listLocations });
   const players = useQuery({ queryKey: ["players"], queryFn: listPlayers });
+  const matchdays = useQuery({ queryKey: ["matchdays"], queryFn: listMatchdays });
 
   const [locationId, setLocationId] = useState<number | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
@@ -85,8 +87,9 @@ export function NewMatchday() {
     if (locationId !== null) mutation.mutate();
   };
 
-  const loading = locations.isPending || players.isPending;
-  const loadFailed = locations.isError || players.isError;
+  const loading = locations.isPending || players.isPending || matchdays.isPending;
+  const loadFailed = locations.isError || players.isError || matchdays.isError;
+  const inProgress = matchdays.data?.find((m) => !m.finalized);
 
   return (
     <div className="screen">
@@ -102,7 +105,13 @@ export function NewMatchday() {
             Não foi possível carregar locais e jogadores. Tente novamente.
           </p>
         )}
-        {locations.data && players.data && (
+        {inProgress && (
+          <p className="card-message" role="alert">
+            Já existe uma pelada em andamento. Finalize-a antes de criar outra.{" "}
+            <Link to={`/peladas/${inProgress.id}`}>Abrir a pelada</Link>
+          </p>
+        )}
+        {locations.data && players.data && matchdays.data && !inProgress && (
           <form className="form-card" onSubmit={handle} noValidate>
             <fieldset>
               <legend>Local</legend>
@@ -163,6 +172,8 @@ export function NewMatchday() {
                   <>
                     A pelada foi criada, mas nem todos os jogadores entraram. <Link to={`/peladas/${partialError!.matchdayId}`}>Abrir a pelada</Link>
                   </>
+                ) : mutation.error instanceof ApiError && mutation.error.status === 409 ? (
+                  "Já existe uma pelada em andamento. Finalize-a antes de criar outra."
                 ) : (
                   "Não foi possível salvar. Tente novamente."
                 )}

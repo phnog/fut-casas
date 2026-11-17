@@ -1009,6 +1009,112 @@
   color: var(--gold);
 }
 
+/* Selos de destaque ao lado do nome: MVP, artilheiro e garçom */
+.row-card .row-card__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.row-card .badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.row-card .badges svg {
+  color: var(--mvp-label);
+}
+
+/* Fim de jogo: o vencedor ganha destaque e a animação; o perdedor esmaece */
+.form-card:has(> .confetti) {
+  position: relative;
+  overflow: hidden;
+}
+.match__side {
+  padding: 10px 14px;
+  border-radius: var(--radius-tile);
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
+.match__side--winner {
+  background: var(--mvp-bg);
+  box-shadow: 0 0 0 2px var(--gold);
+  animation: winner-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.match__side--winner .match__goals,
+.match__side--winner .match__side-name {
+  color: var(--mvp-label);
+}
+.match__side--loser {
+  opacity: 0.5;
+  transform: scale(0.94);
+}
+.match__trophy {
+  color: var(--mvp-label);
+  animation: trophy-bounce 1.2s ease-in-out 0.5s 3;
+}
+.match__winner-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--mvp-label);
+  animation: winner-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes winner-pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes trophy-bounce {
+  50% {
+    transform: translateY(-6px) rotate(-8deg);
+  }
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti__piece {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--gold);
+  animation: confetti-fall 2.4s ease-in both;
+}
+.confetti__piece--1 {
+  background: var(--grass-700);
+}
+.confetti__piece--2 {
+  background: var(--grass-100);
+}
+@keyframes confetti-fall {
+  to {
+    transform: translate(var(--drift), 420px) rotate(540deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match__side--winner,
+  .match__winner-text,
+  .match__trophy,
+  .confetti__piece {
+    animation: none;
+  }
+  .confetti {
+    display: none;
+  }
+}
+
 /* Passou do tempo: relógio negativo em vermelho */
 .match__clock--over {
   color: #c62828;
@@ -1042,4 +1148,16 @@
   margin: 0;
   font-size: 15px;
   color: var(--ink);
+}
+
+/* Busca de jogadores */
+.search {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--dot-off);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
 }

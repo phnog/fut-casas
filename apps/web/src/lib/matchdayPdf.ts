@@ -1,4 +1,5 @@
 import { POINTS, type MatchdayDetail, type Stats } from "@fut-casas/shared";
+import { ranking } from "./format";
 
 // Layout copiado de "Fut_dos_Casas_Futsal_Nova_Rodada_Novembro_2026.pdf" (A4, medidas em pt).
 const PAGE = { w: 595.2756, h: 841.8898 };
@@ -29,15 +30,6 @@ const longDate = new Intl.DateTimeFormat("pt-BR", {
   year: "numeric",
   timeZone: "UTC",
 });
-
-// Mais pontos primeiro; empate: mais gols + assistências, depois ordem alfabética.
-const ranking = (stats: Stats[]) =>
-  [...stats].sort(
-    (a, b) =>
-      b.points - a.points ||
-      b.goals + b.assists - (a.goals + a.assists) ||
-      a.playerName.localeCompare(b.playerName, "pt-BR"),
-  );
 
 export async function buildMatchdayPdf(matchday: MatchdayDetail): Promise<Blob> {
   // Carrega a biblioteca só quando alguém compartilha (ela é pesada).
@@ -171,7 +163,7 @@ export async function buildMatchdayPdf(matchday: MatchdayDetail): Promise<Blob> 
 
   // Rodapé com os critérios
   const f = [
-    `CRITÉRIOS: GOL ${comma(POINTS.goal)}  ·  ASSISTÊNCIA ${comma(POINTS.assist)}  ·  BÔNUS G+A ${comma(POINTS.goalAssistBonus)} (POR GOL OU ASSISTÊNCIA)`,
+    `CRITÉRIOS: GOL ${comma(POINTS.goal)}  ·  ASSISTÊNCIA ${comma(POINTS.assist)}  ·  BÔNUS G+A ${comma(POINTS.goalAssistBonus)} (SÓ QUEM FEZ GOL E ASSISTÊNCIA)`,
     `CLEAN SHEET ${comma(POINTS.cleanSheet)}  ·  PARTIDAS NO DIA: ${matchday.matchesPlayed}`,
     `${place}  ·  ${dateLabel}`,
   ];
