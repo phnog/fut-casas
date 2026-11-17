@@ -41,13 +41,13 @@ export const locationInputSchema = z.object({ name: z.string().trim().min(1).max
 export type Location = z.infer<typeof locationSchema>;
 export type LocationInput = z.infer<typeof locationInputSchema>;
 
-// Pontuação por jogador: gol, assistência, bônus por (gol + assistência) e clean sheet.
+// Pontuação por jogador: gol, assistência, bônus por (gol + assistência), só para quem fez ao menos um gol e uma assistência, e clean sheet.
 export const POINTS = { goal: 1, assist: 0.8, goalAssistBonus: 0.15, cleanSheet: 1.5 } as const;
 export const calcPoints = (s: { goals: number; assists: number; cleanSheets: number }) =>
   Math.round(
     (s.goals * POINTS.goal +
       s.assists * POINTS.assist +
-      (s.goals + s.assists) * POINTS.goalAssistBonus +
+      (s.goals > 0 && s.assists > 0 ? (s.goals + s.assists) * POINTS.goalAssistBonus : 0) +
       s.cleanSheets * POINTS.cleanSheet) *
       100,
   ) / 100;
