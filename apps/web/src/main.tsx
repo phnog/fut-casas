@@ -16,6 +16,7 @@ import { MatchdayDetail } from "./pages/MatchdayDetail";
 import { NewLocation } from "./pages/NewLocation";
 import { NewMatchday } from "./pages/NewMatchday";
 import { NewPlayer } from "./pages/NewPlayer";
+import { PlayerDetail } from "./pages/PlayerDetail";
 import { Players } from "./pages/Players";
 
 const queryClient = new QueryClient({
@@ -43,6 +44,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/" element={<Protected><Matchdays /></Protected>} />
             <Route path="/jogadores" element={<Protected><Players /></Protected>} />
             <Route path="/jogadores/novo" element={<Protected><NewPlayer /></Protected>} />
+            <Route path="/jogadores/:id" element={<Protected><PlayerDetail /></Protected>} />
             <Route path="/locais" element={<Protected><Locations /></Protected>} />
             <Route path="/locais/novo" element={<Protected><NewLocation /></Protected>} />
             <Route path="/peladas/nova" element={<Protected><NewMatchday /></Protected>} />

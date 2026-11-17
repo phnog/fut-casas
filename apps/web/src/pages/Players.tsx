@@ -44,11 +44,18 @@ export function Players() {
         {visible.length > 0 && (
           <ul className="list">
             {visible.map((p) => (
-              <li key={p.id} className="row-card">
+              <li key={p.id} className="row-card row-card--link">
                 <span className="avatar" aria-hidden="true">
                   {initials(p.name)}
                 </span>
-                <span>{p.name}</span>
+                <Link to={`/jogadores/${p.id}`} className="card__stretched">
+                  {p.name}
+                </Link>
+                <span className="row-card__stats">
+                  <span>
+                    {p.mvps} MVP · {p.goals} G · {p.assists} A
+                  </span>
+                </span>
               </li>
             ))}
           </ul>

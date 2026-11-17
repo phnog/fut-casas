@@ -5,7 +5,9 @@ import type {
   MatchdayDetail,
   MatchdaySummary,
   Player,
+  PlayerDetail,
   PlayerInput,
+  PlayerWithTotals,
   Stats,
 } from "@fut-casas/shared";
 
@@ -37,7 +39,8 @@ export const finalizeMatchday = (id: number) => post<MatchdayDetail>(`/matchdays
 export const createMatchday = (input: MatchdayCreate) => post<MatchdaySummary>("/matchdays", input);
 export const addPlayerToMatchday = (matchdayId: number, playerId: number) =>
   post<Stats>(`/matchdays/${matchdayId}/stats`, { playerId });
-export const listPlayers = () => api<Player[]>("/players");
+export const listPlayers = () => api<PlayerWithTotals[]>("/players");
+export const getPlayer = (id: number) => api<PlayerDetail>(`/players/${id}/stats`);
 export const createPlayer = (input: PlayerInput) => post<Player>("/players", input);
 export const listLocations = () => api<Location[]>("/locations");
 export const createLocation = (input: LocationInput) => post<Location>("/locations", input);
