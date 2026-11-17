@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { idParamSchema, playerInputSchema, playerSchema } from "@fut-casas/shared";
+import { formatPersonName, idParamSchema, playerInputSchema, playerSchema } from "@fut-casas/shared";
 import { prisma } from "../db.js";
 import { commonErrors, createRouter, errorResponse, jsonBody, jsonContent, protectedRoute } from "../lib/openapi.js";
 
@@ -53,7 +53,7 @@ export const playerRoutes = createRouter()
     return c.json(players, 200);
   })
   .openapi(create, async (c) => {
-    const data = c.req.valid("json");
+    const data = { name: formatPersonName(c.req.valid("json").name) };
     if (await nameTaken(data.name)) return c.json({ error: "name_already_exists" }, 409);
     const player = await prisma.player.create({ data });
     return c.json(player, 201);
@@ -62,7 +62,7 @@ export const playerRoutes = createRouter()
     const { id } = c.req.valid("param");
     const found = await prisma.player.findUnique({ where: { id } });
     if (!found) return c.json({ error: "not_found" }, 404);
-    const data = c.req.valid("json");
+    const data = { name: formatPersonName(c.req.valid("json").name) };
     if (await nameTaken(data.name, id)) return c.json({ error: "name_already_exists" }, 409);
     const player = await prisma.player.update({ where: { id }, data });
     return c.json(player, 200);

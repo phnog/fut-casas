@@ -21,6 +21,14 @@ export const loginSchema = z.object({ password: z.string().min(1) });
 export type LoginInput = z.infer<typeof loginSchema>;
 export const okSchema = z.object({ ok: z.literal(true) });
 
+// Nome de pessoa: espaços repetidos viram um só e cada palavra começa com maiúscula ("joão  DA silva" → "João Da Silva").
+export const formatPersonName = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.charAt(0).toLocaleUpperCase("pt-BR") + w.slice(1).toLocaleLowerCase("pt-BR"))
+    .join(" ");
+
 // Player
 export const playerSchema = z.object({ id, name: z.string() }).meta({ id: "Player" });
 export const playerInputSchema = z.object({ name: z.string().trim().min(1).max(80) });
@@ -33,6 +41,17 @@ export const locationInputSchema = z.object({ name: z.string().trim().min(1).max
 export type Location = z.infer<typeof locationSchema>;
 export type LocationInput = z.infer<typeof locationInputSchema>;
 
+// Pontuação por jogador: gol, assistência, bônus por (gol + assistência) e clean sheet.
+export const POINTS = { goal: 1, assist: 0.8, goalAssistBonus: 0.15, cleanSheet: 1.5 } as const;
+export const calcPoints = (s: { goals: number; assists: number; cleanSheets: number }) =>
+  Math.round(
+    (s.goals * POINTS.goal +
+      s.assists * POINTS.assist +
+      (s.goals + s.assists) * POINTS.goalAssistBonus +
+      s.cleanSheets * POINTS.cleanSheet) *
+      100,
+  ) / 100;
+
 // Stats de um jogador em um dia
 export const statsSchema = z.object({
   playerId: id,
@@ -40,6 +59,8 @@ export const statsSchema = z.object({
   goals: z.number().int(),
   assists: z.number().int(),
   cleanSheets: z.number().int(),
+  matchesPlayed: z.number().int(),
+  points: z.number(),
   rating: rating.nullable(),
   isMvp: z.boolean(),
   isTopScorer: z.boolean(),
@@ -56,6 +77,15 @@ export const statsUpdateSchema = z
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, "informe ao menos um campo");
+// Eventos de uma partida em andamento: ambos somam no banco de forma atômica.
+export const goalCreateSchema = z
+  .object({ scorerId: id, assistId: id.nullable() })
+  .refine((v) => v.assistId !== v.scorerId, "o autor do gol não pode dar a assistência");
+export const matchFinishSchema = z
+  .object({ playerIds: z.array(id).min(1), cleanSheetIds: z.array(id).default([]) })
+  .refine((v) => v.cleanSheetIds.every((x) => v.playerIds.includes(x)), "clean sheet só para quem jogou a partida");
+export type GoalCreate = z.infer<typeof goalCreateSchema>;
+export type MatchFinish = z.infer<typeof matchFinishSchema>;
 export type Stats = z.infer<typeof statsSchema>;
 export type StatsUpdate = z.infer<typeof statsUpdateSchema>;
 
@@ -65,6 +95,7 @@ export const matchdaySummarySchema = z.object({
   date: dateOnly,
   location: locationSchema,
   rating: rating.nullable(),
+  matchesPlayed: z.number().int().min(0),
   playersCount: z.number().int(),
   totalGoals: z.number().int(),
   mvps: z.array(playerSchema),
@@ -80,7 +111,7 @@ export const matchdayCreateSchema = z.object({
   rating: rating.nullable().optional(),
 });
 export const matchdayUpdateSchema = z
-  .object({ date: dateOnly, locationId: id, rating: rating.nullable() })
+  .object({ date: dateOnly, locationId: id, rating: rating.nullable(), matchesPlayed: z.number().int().min(0) })
   .partial()
   .refine((v) => Object.keys(v).length > 0, "informe ao menos um campo");
 export type MatchdaySummary = z.infer<typeof matchdaySummarySchema>;

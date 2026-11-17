@@ -55,6 +55,7 @@ model PlayerMatchdayStats {
   goals       Int      @default(0)
   assists     Int      @default(0)
   cleanSheets Int      @default(0) @map("clean_sheets") // só se aplica a goleiros
+  matchesPlayed Int    @default(0) @map("matches_played") // partidas que o jogador jogou no dia
   rating      Decimal? @db.Decimal(3, 1) // 0 a 10
   isMvp       Boolean  @default(false) @map("is_mvp")
   isTopScorer Boolean  @default(false) @map("is_top_scorer")

@@ -1,14 +1,17 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   addPlayerToMatchdaySchema,
+  goalCreateSchema,
   idParamSchema,
   matchdayCreateSchema,
+  matchFinishSchema,
   matchdayDetailSchema,
   matchdaySummarySchema,
   matchdayUpdateSchema,
   statsParamSchema,
   statsSchema,
   statsUpdateSchema,
+  calcPoints,
   type MatchdayDetail,
   type MatchdaySummary,
   type Stats,
@@ -35,6 +38,7 @@ const toSummary = (m: SummaryRow): MatchdaySummary => ({
   date: m.date.toISOString().slice(0, 10),
   location: m.location,
   rating: toNumber(m.rating),
+  matchesPlayed: m.matchesPlayed,
   playersCount: m.stats.length,
   totalGoals: m.stats.reduce((sum, s) => sum + s.goals, 0),
   mvps: m.stats.filter((s) => s.isMvp).map((s) => s.player),
@@ -48,6 +52,8 @@ const toStats = (s: StatsRow): Stats => ({
   goals: s.goals,
   assists: s.assists,
   cleanSheets: s.cleanSheets,
+  matchesPlayed: s.matchesPlayed,
+  points: calcPoints(s),
   rating: toNumber(s.rating),
   isMvp: s.isMvp,
   isTopScorer: s.isTopScorer,
@@ -61,6 +67,8 @@ const parseDate = (value: string) => {
   const d = new Date(`${value}T00:00:00Z`);
   return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value ? null : d;
 };
+
+class MatchPlayersMissing extends Error {}
 
 const notFound = errorResponse("Dia de jogo não encontrado");
 const finalized = errorResponse("Dia já finalizado; alterações bloqueadas");
@@ -102,7 +110,7 @@ const update = createRoute({
   method: "patch",
   path: "/matchdays/{id}",
   tags: ["Matchdays"],
-  summary: "Atualiza data, local ou nota do dia",
+  summary: "Atualiza data, local, nota ou partidas jogadas do dia",
   ...protectedRoute,
   request: { params: idParamSchema, body: jsonBody(matchdayUpdateSchema) },
   responses: {
@@ -143,13 +151,43 @@ const updateStats = createRoute({
   },
 });
 
+const registerGoal = createRoute({
+  method: "post",
+  path: "/matchdays/{id}/goals",
+  tags: ["Stats"],
+  summary: "Registra um gol (e a assistência, se houver) no dia",
+  ...protectedRoute,
+  request: { params: idParamSchema, body: jsonBody(goalCreateSchema) },
+  responses: {
+    200: jsonContent(matchdayDetailSchema, "Dia atualizado"),
+    ...commonErrors,
+    404: errorResponse("Dia ou jogador não encontrado"),
+    409: finalized,
+  },
+});
+
+const finishMatch = createRoute({
+  method: "post",
+  path: "/matchdays/{id}/matches",
+  tags: ["Matchdays"],
+  summary: "Encerra uma partida: soma 1 partida ao dia e a cada jogador que jogou, e 1 clean sheet a quem não tomou gol",
+  ...protectedRoute,
+  request: { params: idParamSchema, body: jsonBody(matchFinishSchema) },
+  responses: {
+    200: jsonContent(matchdayDetailSchema, "Dia atualizado"),
+    ...commonErrors,
+    404: errorResponse("Dia ou jogador não encontrado"),
+    409: finalized,
+  },
+});
+
 const finalize = createRoute({
   method: "post",
   path: "/matchdays/{id}/finalize",
   tags: ["Matchdays"],
   summary: "Finaliza o fut: marca artilheiros e garçons e bloqueia alterações",
   description:
-    "Marca como artilheiro quem tem o maior número de gols do dia (incluindo empates) e como garçom quem tem mais assistências. " +
+    "Marca como artilheiro quem tem o maior número de gols do dia (incluindo empates), como garçom quem tem mais assistências e como MVP quem tem a maior pontuação (gol 1,00, assistência 0,80, bônus 0,15 por gol ou assistência, clean sheet 1,50). " +
     "Dias sem gols ou sem assistências não têm artilheiro/garçom. Depois disso o dia não aceita mais alterações.",
   ...protectedRoute,
   request: { params: idParamSchema },
@@ -204,6 +242,7 @@ export const matchdayRoutes = createRouter()
       data.locationId = body.locationId;
     }
     if (body.rating !== undefined) data.rating = body.rating;
+    if (body.matchesPlayed !== undefined) data.matchesPlayed = body.matchesPlayed;
 
     // updateMany com finalizedAt: null faz a checagem e a escrita atomicamente.
     const { count } = await prisma.matchday.updateMany({ where: { id, finalizedAt: null }, data });
@@ -253,6 +292,59 @@ export const matchdayRoutes = createRouter()
       return c.json(toStats(row), 200);
     });
   })
+  .openapi(registerGoal, async (c) => {
+    const { id } = c.req.valid("param");
+    const { scorerId, assistId } = c.req.valid("json");
+    return prisma.$transaction(async (tx) => {
+      const md = await tx.matchday.findUnique({ where: { id } });
+      if (!md) return c.json({ error: "not_found" }, 404);
+      if (md.finalizedAt) return c.json({ error: "matchday_finalized" }, 409);
+      const ids = assistId === null ? [scorerId] : [scorerId, assistId];
+      const found = await tx.playerMatchdayStats.count({ where: { matchdayId: id, playerId: { in: ids } } });
+      if (found !== ids.length) return c.json({ error: "player_not_in_matchday" }, 404);
+      await tx.playerMatchdayStats.update({
+        where: { playerId_matchdayId: { playerId: scorerId, matchdayId: id } },
+        data: { goals: { increment: 1 } },
+      });
+      if (assistId !== null) {
+        await tx.playerMatchdayStats.update({
+          where: { playerId_matchdayId: { playerId: assistId, matchdayId: id } },
+          data: { assists: { increment: 1 } },
+        });
+      }
+      const row = await tx.matchday.findUniqueOrThrow({ where: { id }, include: detailInclude });
+      return c.json(toDetail(row), 200);
+    });
+  })
+  .openapi(finishMatch, async (c) => {
+    const { id } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const playerIds = [...new Set(body.playerIds)];
+    const cleanSheetIds = [...new Set(body.cleanSheetIds)];
+    return prisma.$transaction(async (tx) => {
+      const md = await tx.matchday.findUnique({ where: { id } });
+      if (!md) return c.json({ error: "not_found" }, 404);
+      if (md.finalizedAt) return c.json({ error: "matchday_finalized" }, 409);
+      const { count } = await tx.playerMatchdayStats.updateMany({
+        where: { matchdayId: id, playerId: { in: playerIds } },
+        data: { matchesPlayed: { increment: 1 } },
+      });
+      // Se algum jogador não está no dia, desfaz tudo (retornar não faz rollback).
+      if (count !== playerIds.length) throw new MatchPlayersMissing();
+      if (cleanSheetIds.length > 0) {
+        await tx.playerMatchdayStats.updateMany({
+          where: { matchdayId: id, playerId: { in: cleanSheetIds } },
+          data: { cleanSheets: { increment: 1 } },
+        });
+      }
+      await tx.matchday.update({ where: { id }, data: { matchesPlayed: { increment: 1 } } });
+      const row = await tx.matchday.findUniqueOrThrow({ where: { id }, include: detailInclude });
+      return c.json(toDetail(row), 200);
+    }).catch((e) => {
+      if (e instanceof MatchPlayersMissing) return c.json({ error: "player_not_in_matchday" }, 404);
+      throw e;
+    });
+  })
   .openapi(finalize, async (c) => {
     const { id } = c.req.valid("param");
     return prisma.$transaction(async (tx) => {
@@ -283,6 +375,16 @@ export const matchdayRoutes = createRouter()
         await tx.playerMatchdayStats.updateMany({
           where: { matchdayId: id, assists: maxAssists },
           data: { isTopAssist: true },
+        });
+      }
+      // MVP: maior pontuação do dia (empates incluídos); sem pontos, ninguém é MVP.
+      const points = stats.map((s) => ({ playerId: s.playerId, points: calcPoints(s) }));
+      const maxPoints = Math.max(0, ...points.map((p) => p.points));
+      await tx.playerMatchdayStats.updateMany({ where: { matchdayId: id }, data: { isMvp: false } });
+      if (maxPoints > 0) {
+        await tx.playerMatchdayStats.updateMany({
+          where: { matchdayId: id, playerId: { in: points.filter((p) => p.points === maxPoints).map((p) => p.playerId) } },
+          data: { isMvp: true },
         });
       }
       const row = await tx.matchday.findUniqueOrThrow({ where: { id }, include: detailInclude });
