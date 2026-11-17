@@ -31,11 +31,12 @@ model Location {
 // Quando finalizedAt está preenchido ("Finalizar fut"), o dia e suas
 // estatísticas ficam bloqueados para alteração (regra aplicada na API).
 model Matchday {
-  id          Int       @id @default(autoincrement())
-  date        DateTime  @db.Date
-  locationId  Int       @map("location_id")
-  rating      Decimal?  @db.Decimal(3, 1) // 0 a 10
-  finalizedAt DateTime? @map("finalized_at")
+  id            Int       @id @default(autoincrement())
+  date          DateTime  @db.Date
+  locationId    Int       @map("location_id")
+  rating        Decimal?  @db.Decimal(3, 1) // 0 a 10
+  matchesPlayed Int       @default(0) @map("matches_played") // partidas jogadas no dia
+  finalizedAt   DateTime? @map("finalized_at")
 
   location Location              @relation(fields: [locationId], references: [id], onDelete: Restrict)
   stats    PlayerMatchdayStats[]
