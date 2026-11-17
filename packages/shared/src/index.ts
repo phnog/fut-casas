@@ -32,7 +32,11 @@ export const formatPersonName = (name: string) =>
 // Player
 export const playerSchema = z.object({ id, name: z.string() }).meta({ id: "Player" });
 export const playerInputSchema = z.object({ name: z.string().trim().min(1).max(80) });
+// Totais de um jogador somando só os dias já finalizados.
+const playerTotals = { mvps: z.number().int(), goals: z.number().int(), assists: z.number().int() };
+export const playerWithTotalsSchema = playerSchema.extend(playerTotals).meta({ id: "PlayerWithTotals" });
 export type Player = z.infer<typeof playerSchema>;
+export type PlayerWithTotals = z.infer<typeof playerWithTotalsSchema>;
 export type PlayerInput = z.infer<typeof playerInputSchema>;
 
 // Location
@@ -118,3 +122,28 @@ export type MatchdaySummary = z.infer<typeof matchdaySummarySchema>;
 export type MatchdayDetail = z.infer<typeof matchdayDetailSchema>;
 export type MatchdayCreate = z.infer<typeof matchdayCreateSchema>;
 export type MatchdayUpdate = z.infer<typeof matchdayUpdateSchema>;
+
+// Histórico de um jogador: um item por dia finalizado em que ele jogou.
+export const playerHistoryItemSchema = z
+  .object({
+    matchdayId: id,
+    date: dateOnly,
+    location: locationSchema,
+    matchesPlayed: z.number().int(),
+    points: z.number(),
+    goals: z.number().int(),
+    assists: z.number().int(),
+    isMvp: z.boolean(),
+    isTopScorer: z.boolean(),
+    isTopAssist: z.boolean(),
+  })
+  .meta({ id: "PlayerHistoryItem" });
+export const playerDetailSchema = z
+  .object({
+    player: playerSchema,
+    totals: z.object({ ...playerTotals, matchdays: z.number().int() }),
+    history: z.array(playerHistoryItemSchema),
+  })
+  .meta({ id: "PlayerDetail" });
+export type PlayerHistoryItem = z.infer<typeof playerHistoryItemSchema>;
+export type PlayerDetail = z.infer<typeof playerDetailSchema>;

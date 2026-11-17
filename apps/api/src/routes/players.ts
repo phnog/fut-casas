@@ -1,5 +1,14 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { formatPersonName, idParamSchema, playerInputSchema, playerSchema } from "@fut-casas/shared";
+import {
+  calcPoints,
+  formatPersonName,
+  idParamSchema,
+  playerDetailSchema,
+  playerInputSchema,
+  playerSchema,
+  playerWithTotalsSchema,
+  type PlayerDetail,
+} from "@fut-casas/shared";
 import { prisma } from "../db.js";
 import { commonErrors, createRouter, errorResponse, jsonBody, jsonContent, protectedRoute } from "../lib/openapi.js";
 
@@ -13,9 +22,34 @@ const list = createRoute({
   method: "get",
   path: "/players",
   tags: ["Players"],
-  summary: "Lista os jogadores",
+  summary: "Lista os jogadores, com MVPs, gols e assistências dos dias finalizados",
   ...protectedRoute,
-  responses: { 200: jsonContent(z.array(playerSchema), "Jogadores em ordem alfabética"), 401: commonErrors[401] },
+  responses: {
+    200: jsonContent(z.array(playerWithTotalsSchema), "Jogadores em ordem alfabética"),
+    401: commonErrors[401],
+  },
+});
+
+const detail = createRoute({
+  method: "get",
+  path: "/players/{id}/stats",
+  tags: ["Players"],
+  summary: "Totais e histórico de dias finalizados de um jogador",
+  ...protectedRoute,
+  request: { params: idParamSchema },
+  responses: {
+    200: jsonContent(playerDetailSchema, "Totais e histórico, do dia mais recente ao mais antigo"),
+    401: commonErrors[401],
+    404: errorResponse("Jogador não encontrado"),
+  },
+});
+
+// Só dias finalizados contam: antes disso MVP e destaques ainda não foram definidos.
+const finalizedOnly = { matchday: { finalizedAt: { not: null } } };
+const totalsOf = (stats: { goals: number; assists: number; isMvp: boolean }[]) => ({
+  mvps: stats.filter((s) => s.isMvp).length,
+  goals: stats.reduce((sum, s) => sum + s.goals, 0),
+  assists: stats.reduce((sum, s) => sum + s.assists, 0),
 });
 
 const create = createRoute({
@@ -49,8 +83,45 @@ const update = createRoute({
 
 export const playerRoutes = createRouter()
   .openapi(list, async (c) => {
-    const players = await prisma.player.findMany({ orderBy: { name: "asc" } });
-    return c.json(players, 200);
+    const players = await prisma.player.findMany({
+      orderBy: { name: "asc" },
+      include: { stats: { where: finalizedOnly } },
+    });
+    return c.json(
+      players.map(({ stats, ...p }) => ({ ...p, ...totalsOf(stats) })),
+      200,
+    );
+  })
+  .openapi(detail, async (c) => {
+    const { id } = c.req.valid("param");
+    const player = await prisma.player.findUnique({
+      where: { id },
+      include: {
+        stats: {
+          where: finalizedOnly,
+          include: { matchday: { include: { location: true } } },
+          orderBy: [{ matchday: { date: "desc" } }, { matchdayId: "desc" }],
+        },
+      },
+    });
+    if (!player) return c.json({ error: "not_found" }, 404);
+    const body: PlayerDetail = {
+      player: { id: player.id, name: player.name },
+      totals: { ...totalsOf(player.stats), matchdays: player.stats.length },
+      history: player.stats.map((s) => ({
+        matchdayId: s.matchdayId,
+        date: s.matchday.date.toISOString().slice(0, 10),
+        location: s.matchday.location,
+        matchesPlayed: s.matchesPlayed,
+        points: calcPoints(s),
+        goals: s.goals,
+        assists: s.assists,
+        isMvp: s.isMvp,
+        isTopScorer: s.isTopScorer,
+        isTopAssist: s.isTopAssist,
+      })),
+    };
+    return c.json(body, 200);
   })
   .openapi(create, async (c) => {
     const data = { name: formatPersonName(c.req.valid("json").name) };
