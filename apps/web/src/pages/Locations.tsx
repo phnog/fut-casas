@@ -38,6 +38,7 @@ export function Locations() {
               <li key={l.id} className="row-card">
                 <PinIcon size={22} />
                 <span>{l.name}</span>
+                <span className="row-card__stats">{plural(l.matchdays, "dia", "dias")}</span>
               </li>
             ))}
           </ul>

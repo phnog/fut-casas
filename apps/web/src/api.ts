@@ -1,6 +1,7 @@
 import type {
   Location,
   LocationInput,
+  LocationWithCount,
   MatchdayCreate,
   MatchdayDetail,
   MatchdaySummary,
@@ -42,5 +43,5 @@ export const addPlayerToMatchday = (matchdayId: number, playerId: number) =>
 export const listPlayers = () => api<PlayerWithTotals[]>("/players");
 export const getPlayer = (id: number) => api<PlayerDetail>(`/players/${id}/stats`);
 export const createPlayer = (input: PlayerInput) => post<Player>("/players", input);
-export const listLocations = () => api<Location[]>("/locations");
+export const listLocations = () => api<LocationWithCount[]>("/locations");
 export const createLocation = (input: LocationInput) => post<Location>("/locations", input);

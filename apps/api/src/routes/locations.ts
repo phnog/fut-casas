@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { idParamSchema, locationInputSchema, locationSchema } from "@fut-casas/shared";
+import { idParamSchema, locationInputSchema, locationSchema, locationWithCountSchema } from "@fut-casas/shared";
 import { prisma } from "../db.js";
 import { commonErrors, createRouter, errorResponse, jsonBody, jsonContent, protectedRoute } from "../lib/openapi.js";
 
@@ -13,9 +13,12 @@ const list = createRoute({
   method: "get",
   path: "/locations",
   tags: ["Locations"],
-  summary: "Lista os locais",
+  summary: "Lista os locais, com a quantidade de dias finalizados em cada um",
   ...protectedRoute,
-  responses: { 200: jsonContent(z.array(locationSchema), "Locais em ordem alfabética"), 401: commonErrors[401] },
+  responses: {
+    200: jsonContent(z.array(locationWithCountSchema), "Locais em ordem alfabética"),
+    401: commonErrors[401],
+  },
 });
 
 const create = createRoute({
@@ -49,8 +52,14 @@ const update = createRoute({
 
 export const locationRoutes = createRouter()
   .openapi(list, async (c) => {
-    const locations = await prisma.location.findMany({ orderBy: { name: "asc" } });
-    return c.json(locations, 200);
+    const locations = await prisma.location.findMany({
+      orderBy: { name: "asc" },
+      include: { _count: { select: { matchdays: { where: { finalizedAt: { not: null } } } } } },
+    });
+    return c.json(
+      locations.map(({ _count, ...l }) => ({ ...l, matchdays: _count.matchdays })),
+      200,
+    );
   })
   .openapi(create, async (c) => {
     const data = c.req.valid("json");

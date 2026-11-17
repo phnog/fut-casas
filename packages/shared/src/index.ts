@@ -41,8 +41,13 @@ export type PlayerInput = z.infer<typeof playerInputSchema>;
 
 // Location
 export const locationSchema = z.object({ id, name: z.string() }).meta({ id: "Location" });
+// Dias finalizados jogados no local.
+export const locationWithCountSchema = locationSchema
+  .extend({ matchdays: z.number().int() })
+  .meta({ id: "LocationWithCount" });
 export const locationInputSchema = z.object({ name: z.string().trim().min(1).max(80) });
 export type Location = z.infer<typeof locationSchema>;
+export type LocationWithCount = z.infer<typeof locationWithCountSchema>;
 export type LocationInput = z.infer<typeof locationInputSchema>;
 
 // Pontuação por jogador: gol, assistência, bônus por (gol + assistência), só para quem fez ao menos um gol e uma assistência, e clean sheet.
