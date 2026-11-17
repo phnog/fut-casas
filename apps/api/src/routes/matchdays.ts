@@ -93,6 +93,7 @@ const create = createRoute({
     201: jsonContent(matchdaySummarySchema, "Dia criado"),
     ...commonErrors,
     404: errorResponse("Local não encontrado"),
+    409: errorResponse("Já existe um dia em andamento; finalize-o antes de criar outro"),
   },
 });
 
@@ -213,6 +214,9 @@ export const matchdayRoutes = createRouter()
     if (!date) return c.json({ error: "validation_error", message: "date: data inexistente" }, 400);
     if (!(await prisma.location.findUnique({ where: { id: body.locationId } }))) {
       return c.json({ error: "location_not_found" }, 404);
+    }
+    if (await prisma.matchday.findFirst({ where: { finalizedAt: null }, select: { id: true } })) {
+      return c.json({ error: "matchday_in_progress" }, 409);
     }
     const row = await prisma.matchday.create({
       data: { date, locationId: body.locationId, rating: body.rating ?? null },
