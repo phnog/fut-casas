@@ -97,6 +97,20 @@ export const StarIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const FishIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 12c3-5 9-6.5 13-3.5 1.6 1.2 3 2.6 5 3.5-2 .9-3.4 2.3-5 3.5C12 18.5 6 17 3 12z" />
+    <path d="M16 8.5l3-3M16 15.5l3 3" />
+    <circle cx="8.5" cy="11" r=".6" fill="currentColor" />
+  </Icon>
+);
+
+export const FlagIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+  </Icon>
+);
+
 export const PassIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="5" cy="12" r="2.5" />

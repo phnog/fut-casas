@@ -11,6 +11,7 @@ import {
   BootIcon,
   CalendarIcon,
   ClocheIcon,
+  FishIcon,
   PersonIcon,
   PinIcon,
   StarIcon,
@@ -39,6 +40,7 @@ export function PlayerDetail() {
     goals: history.reduce((sum, h) => sum + h.goals, 0),
     assists: history.reduce((sum, h) => sum + h.assists, 0),
     matchdays: history.length,
+    bagres: history.filter((h) => h.isBagre).length,
   };
 
   return (
@@ -63,10 +65,11 @@ export function PlayerDetail() {
         )}
         {data && (
           <>
-            <section className="tiles tiles--four" aria-label="Totais do jogador">
+            <section className="tiles tiles--four tiles--odd" aria-label="Totais do jogador">
               <Tile icon={<StarIcon size={22} />} title="MVPs" value={String(totals.mvps)} />
               <Tile icon={<BallIcon size={22} />} title="Gols" value={String(totals.goals)} />
               <Tile icon={<ClocheIcon size={22} />} title="Assistências" value={String(totals.assists)} />
+              <Tile icon={<FishIcon size={22} />} title="Bagres" value={String(totals.bagres)} />
               <Tile icon={<CalendarIcon size={22} />} title="Peladas" value={String(totals.matchdays)} />
             </section>
 
@@ -121,11 +124,12 @@ export function PlayerDetail() {
                         </div>
                         <div className="history__side">
                           <strong>{formatPoints(h.points)} pts</strong>
-                          {(h.isMvp || h.isTopScorer || h.isTopAssist) && (
+                          {(h.isMvp || h.isTopScorer || h.isTopAssist || h.isBagre) && (
                             <span className="badges">
                               {h.isMvp && <StarIcon size={18} aria-label="MVP" role="img" />}
                               {h.isTopScorer && <BootIcon size={18} aria-label="Artilheiro" role="img" />}
                               {h.isTopAssist && <ClocheIcon size={18} aria-label="Garçom" role="img" />}
+                              {h.isBagre && <FishIcon size={18} aria-label="Bagre" role="img" />}
                             </span>
                           )}
                         </div>

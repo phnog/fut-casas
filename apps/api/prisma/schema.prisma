@@ -60,6 +60,7 @@ model PlayerMatchdayStats {
   isMvp       Boolean  @default(false) @map("is_mvp")
   isTopScorer Boolean  @default(false) @map("is_top_scorer")
   isTopAssist Boolean  @default(false) @map("is_top_assist")
+  isBagre     Boolean  @default(false) @map("is_bagre") // pior jogador do dia
 
   player   Player   @relation(fields: [playerId], references: [id], onDelete: Restrict)
   matchday Matchday @relation(fields: [matchdayId], references: [id], onDelete: Restrict)

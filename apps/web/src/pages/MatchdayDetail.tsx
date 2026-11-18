@@ -9,7 +9,7 @@ import { DaySummary } from "../components/DaySummary";
 import { FinalizeDay } from "../components/FinalizeDay";
 import { SharePdfButton } from "../components/SharePdfButton";
 import { MatchPanel, type Keepers, type Team } from "../components/MatchPanel";
-import { ArrowLeftIcon, BootIcon, ClocheIcon, GloveIcon, PinIcon, StarIcon } from "../components/icons";
+import { ArrowLeftIcon, BootIcon, ClocheIcon, FishIcon, GloveIcon, PinIcon, StarIcon } from "../components/icons";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { SearchInput } from "../components/SearchInput";
 import { POINTS } from "@fut-casas/shared";
@@ -132,6 +132,7 @@ export function MatchdayDetail() {
                                 {s.isMvp && <StarIcon size={16} aria-label="MVP" role="img" />}
                                 {s.isTopScorer && <BootIcon size={16} aria-label="Artilheiro" role="img" />}
                                 {s.isTopAssist && <ClocheIcon size={16} aria-label="Garçom" role="img" />}
+                                {s.isBagre && <FishIcon size={16} aria-label="Bagre" role="img" />}
                               </span>
                             )}
                           </span>
@@ -159,10 +160,11 @@ export function MatchdayDetail() {
             )}
             {!data.finalized && <AddDayPlayer matchday={data} />}
             {!data.finalized && (
-              <section className="form-card" aria-label="Finalizar dia">
+              <section className="form-card finish-card" aria-label="Finalizar dia">
                 <FinalizeDay matchdayId={data.id} />
               </section>
             )}
+            {data.finalized && (
             <section className="form-card legend" aria-label="Legenda da pontuação">
               <p className="match__title">Legenda</p>
               <dl>
@@ -177,9 +179,10 @@ export function MatchdayDetail() {
                 <dt>P</dt>
                 <dd>Partidas jogadas · não pontua</dd>
                 <dt>pts</dt>
-                <dd>Pontuação total. O MVP é quem tem a maior ao finalizar o dia.</dd>
+                <dd>Pontuação total. O MVP é quem tem a maior ao finalizar o dia; o bagre, a menor.</dd>
               </dl>
             </section>
+            )}
           </>
         )}
       </main>

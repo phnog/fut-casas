@@ -58,6 +58,7 @@ const toStats = (s: StatsRow): Stats => ({
   isMvp: s.isMvp,
   isTopScorer: s.isTopScorer,
   isTopAssist: s.isTopAssist,
+  isBagre: s.isBagre,
 });
 
 const toDetail = (m: DetailRow): MatchdayDetail => ({ ...toSummary(m), stats: m.stats.map(toStats) });
@@ -188,7 +189,7 @@ const finalize = createRoute({
   tags: ["Matchdays"],
   summary: "Finaliza o fut: marca artilheiros e garçons e bloqueia alterações",
   description:
-    "Marca como artilheiro quem tem o maior número de gols do dia (incluindo empates), como garçom quem tem mais assistências e como MVP quem tem a maior pontuação (gol 1,00, assistência 0,80, bônus 0,15 por gol ou assistência, clean sheet 1,50). " +
+    "Marca como bagre quem tem a menor pontuação entre os que jogaram (empates incluídos; sem bagre se todos empatam). Marca como artilheiro quem tem o maior número de gols do dia (incluindo empates), como garçom quem tem mais assistências e como MVP quem tem a maior pontuação (gol 1,00, assistência 0,80, bônus 0,15 por gol ou assistência, clean sheet 1,50). " +
     "Dias sem gols ou sem assistências não têm artilheiro/garçom. Depois disso o dia não aceita mais alterações.",
   ...protectedRoute,
   request: { params: idParamSchema },
@@ -389,6 +390,17 @@ export const matchdayRoutes = createRouter()
         await tx.playerMatchdayStats.updateMany({
           where: { matchdayId: id, playerId: { in: points.filter((p) => p.points === maxPoints).map((p) => p.playerId) } },
           data: { isMvp: true },
+        });
+      }
+      // Bagre: menor pontuação entre quem jogou (empates incluídos); se todos empatam, ninguém é bagre.
+      const played = points.filter((p) => stats.find((s) => s.playerId === p.playerId)!.matchesPlayed > 0);
+      const minPoints = Math.min(...played.map((p) => p.points));
+      const maxPlayed = Math.max(...played.map((p) => p.points));
+      await tx.playerMatchdayStats.updateMany({ where: { matchdayId: id }, data: { isBagre: false } });
+      if (played.length > 1 && minPoints < maxPlayed) {
+        await tx.playerMatchdayStats.updateMany({
+          where: { matchdayId: id, playerId: { in: played.filter((p) => p.points === minPoints).map((p) => p.playerId) } },
+          data: { isBagre: true },
         });
       }
       const row = await tx.matchday.findUniqueOrThrow({ where: { id }, include: detailInclude });

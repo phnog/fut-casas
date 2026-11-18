@@ -407,7 +407,8 @@ export function MatchPanel({
   if (phase === "idle") {
     return (
       <section className="form-card" aria-label="Partida">
-        <button type="button" className="btn-primary" disabled={players.length < 2} onClick={startFresh}>
+        <button type="button" className="btn-primary btn--block" disabled={players.length < 2} onClick={startFresh}>
+          <PlayIcon size={20} />
           Iniciar partida
         </button>
         {players.length < 2 && <p className="match__hint">Adicione ao menos 2 jogadores ao dia para iniciar.</p>}

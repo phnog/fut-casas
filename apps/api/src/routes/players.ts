@@ -119,6 +119,7 @@ export const playerRoutes = createRouter()
         isMvp: s.isMvp,
         isTopScorer: s.isTopScorer,
         isTopAssist: s.isTopAssist,
+        isBagre: s.isBagre,
       })),
     };
     return c.json(body, 200);

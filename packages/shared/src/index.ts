@@ -74,6 +74,7 @@ export const statsSchema = z.object({
   isMvp: z.boolean(),
   isTopScorer: z.boolean(),
   isTopAssist: z.boolean(),
+  isBagre: z.boolean(),
 }).meta({ id: "Stats" });
 export const addPlayerToMatchdaySchema = z.object({ playerId: id });
 export const statsUpdateSchema = z
@@ -141,6 +142,7 @@ export const playerHistoryItemSchema = z
     isMvp: z.boolean(),
     isTopScorer: z.boolean(),
     isTopAssist: z.boolean(),
+    isBagre: z.boolean(),
   })
   .meta({ id: "PlayerHistoryItem" });
 export const playerDetailSchema = z

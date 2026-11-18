@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { finalizeMatchday } from "../api";
+import { FlagIcon } from "./icons";
 
 // Botão "Finalizar dia" que abre um modal de confirmação, usado no cartão da lista (small) e no detalhe.
 export function FinalizeDay({ matchdayId, small = false }: { matchdayId: number; small?: boolean }) {
@@ -34,7 +35,8 @@ export function FinalizeDay({ matchdayId, small = false }: { matchdayId: number;
 
   return (
     <>
-      <button type="button" className={`btn-primary${size}`} onClick={() => setOpen(true)}>
+      <button type="button" className={`btn-finish${size}`} onClick={() => setOpen(true)}>
+        <FlagIcon size={small ? 16 : 18} />
         Finalizar dia
       </button>
       <dialog
