@@ -15,6 +15,7 @@ import {
   PersonIcon,
   PinIcon,
   StarIcon,
+  TrophyIcon,
 } from "../components/icons";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { Tile } from "../components/Tile";
@@ -41,7 +42,10 @@ export function PlayerDetail() {
     assists: history.reduce((sum, h) => sum + h.assists, 0),
     matchdays: history.length,
     bagres: history.filter((h) => h.isBagre).length,
+    points: history.reduce((sum, h) => sum + h.points, 0),
   };
+
+  const average = totals.matchdays > 0 ? totals.points / totals.matchdays : 0;
 
   return (
     <div className="screen">
@@ -65,11 +69,12 @@ export function PlayerDetail() {
         )}
         {data && (
           <>
-            <section className="tiles tiles--four tiles--odd" aria-label="Totais do jogador">
+            <section className="tiles tiles--six" aria-label="Totais do jogador">
               <Tile icon={<StarIcon size={22} />} title="MVPs" value={String(totals.mvps)} />
+              <Tile icon={<FishIcon size={22} />} title="Bagres" value={String(totals.bagres)} />
               <Tile icon={<BallIcon size={22} />} title="Gols" value={String(totals.goals)} />
               <Tile icon={<ClocheIcon size={22} />} title="Assistências" value={String(totals.assists)} />
-              <Tile icon={<FishIcon size={22} />} title="Bagres" value={String(totals.bagres)} />
+              <Tile icon={<TrophyIcon size={22} />} title="Média de pts" value={formatPoints(average)} />
               <Tile icon={<CalendarIcon size={22} />} title="Peladas" value={String(totals.matchdays)} />
             </section>
 
