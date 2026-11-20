@@ -9,10 +9,12 @@ type Props = {
   teams: Record<number, Team>;
   onClose: () => void;
   onConfirm: (scorerId: number, assistId: number | null) => void;
+  onOwnGoal: () => void;
 };
 
 // Fluxo em dois passos para o time que marcou: quem fez o gol e, depois, quem deu a assistência (ou ninguém).
-export function GoalDialog({ team, players, teams, onClose, onConfirm }: Props) {
+// Gol contra só altera o placar: não conta estatística para ninguém.
+export function GoalDialog({ team, players, teams, onClose, onConfirm, onOwnGoal }: Props) {
   const open = team !== null;
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -35,12 +37,12 @@ export function GoalDialog({ team, players, teams, onClose, onConfirm }: Props) 
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       {/* Montado só com o modal aberto: o passo volta ao início a cada gol. */}
-      {team && <GoalSteps team={team} players={players} teams={teams} onClose={onClose} onConfirm={onConfirm} />}
+      {team && <GoalSteps team={team} players={players} teams={teams} onClose={onClose} onConfirm={onConfirm} onOwnGoal={onOwnGoal} />}
     </dialog>
   );
 }
 
-function GoalSteps({ team, players, teams, onClose, onConfirm }: Omit<Props, "team"> & { team: Team }) {
+function GoalSteps({ team, players, teams, onClose, onConfirm, onOwnGoal }: Omit<Props, "team"> & { team: Team }) {
   const [scorerId, setScorerId] = useState<number | null>(null);
   const squad = players.filter((p) => teams[p.playerId] === team);
   const mates = squad.filter((p) => p.playerId !== scorerId);
@@ -60,9 +62,12 @@ function GoalSteps({ team, players, teams, onClose, onConfirm }: Omit<Props, "te
     <>
       <h2 id="goal-title">Gol do Time {team}: quem fez?</h2>
       <ul className="pick-list">{squad.map((p) => pick(p, () => setScorerId(p.playerId)))}</ul>
-      <div className="modal__actions">
+      <div className="modal__actions modal__actions--split">
         <button type="button" className="btn-secondary" onClick={onClose}>
           Cancelar
+        </button>
+        <button type="button" className="btn-secondary" onClick={onOwnGoal}>
+          Gol contra
         </button>
       </div>
     </>

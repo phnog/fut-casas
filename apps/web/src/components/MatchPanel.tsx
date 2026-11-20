@@ -38,7 +38,7 @@ type GoalEvent = {
   id: number;
   at: string;
   team: Team;
-  scorer: string;
+  scorer: string | null; // null = gol contra
   assist: string | null;
 };
 
@@ -247,6 +247,20 @@ export function MatchPanel({
     if (next[goalTeam] >= target) finish(next);
   };
 
+  // Gol contra: o ponto vai para o time, mas ninguém ganha gol nem assistência (nada vai ao banco).
+  const registerOwnGoal = () => {
+    if (!goalTeam) return;
+    const next = { ...score, [goalTeam]: score[goalTeam] + 1 };
+    const left = endAt !== null ? endAt - Date.now() : remaining;
+    setScore(next);
+    setGoalLog((log) => [
+      { id: log.length, at: elapsedClock(totalMs - left), team: goalTeam, scorer: null, assist: null },
+      ...log,
+    ]);
+    setGoalTeam(null);
+    if (next[goalTeam] >= target) finish(next);
+  };
+
   const penaltyPicker = (selected: Team | null, onPick: (team: Team) => void) => (
     <>
       <p className="match__hint">Quem ganhou nos pênaltis?</p>
@@ -355,7 +369,7 @@ export function MatchPanel({
               <li key={g.id}>
                 <span className="match__log-time">{g.at}</span>
                 <span className="match__log-who">
-                  <strong>{g.scorer}</strong>
+                  <strong>{g.scorer ?? "Gol contra"}</strong>
                   {g.assist && <span> · assist. {g.assist}</span>}
                 </span>
                 <span className="team-tag">Time {g.team}</span>
@@ -369,6 +383,7 @@ export function MatchPanel({
           teams={teams}
           onClose={() => setGoalTeam(null)}
           onConfirm={registerGoal}
+          onOwnGoal={registerOwnGoal}
         />
         {over && tied && shootout === null && (
           <div className="match__penalty">
