@@ -9,6 +9,7 @@ import "./styles/global.css";
 import "./styles/components.css";
 import { ApiError } from "./api";
 import { AuthProvider, useAuth } from "./auth";
+import { ApiWakeLoader } from "./components/ApiWakeLoader";
 import { Login } from "./pages/Login";
 import { Locations } from "./pages/Locations";
 import { Matchdays } from "./pages/Matchdays";
@@ -30,7 +31,7 @@ const queryClient = new QueryClient({
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { authed } = useAuth();
-  if (authed === null) return null;
+  if (authed === null) return <ApiWakeLoader />;
   return authed ? children : <Navigate to="/login" replace />;
 }
 

@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { loginSchema } from "@fut-casas/shared";
 import { ApiError } from "../api";
 import { useAuth } from "../auth";
+import { ApiWakeLoader } from "../components/ApiWakeLoader";
 import { ScreenHeader } from "../components/ScreenHeader";
 
 export function Login() {
@@ -12,6 +13,7 @@ export function Login() {
   const [error, setError] = useState("");
 
   if (authed) return <Navigate to="/" replace />;
+  if (authed === null) return <ApiWakeLoader />;
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
